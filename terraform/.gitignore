@@ -1,35 +1,31 @@
-
 # Terraform working directory
 .terraform/
 
 # Terraform state files
 *.tfstate
 *.tfstate.*
+terraform.tfstate
+terraform.tfstate.backup
+terraform-state-backup.json
 
 # Terraform variable files
 *.tfvars
 *.tfvars.json
 
-# Terraform crash logs
+# Terraform plan files
+*.tfplan
+*.plan
+
+# Crash logs
 crash.log
 crash.*.log
 
-# Terraform override files
+# Override files
 override.tf
 override.tf.json
 *_override.tf
 *_override.tf.json
 
-# Terraform CLI configuration
+# CLI configuration
 .terraformrc
 terraform.rc
-
-# Sensitive plan files
-*.tfplan
-*.plan
-
-# Lock file should normally be committed
-# Keep .terraform.lock.hcl in GitHub
-
-# Terraform state backup - sensitive
-terraform-state-backup.json
