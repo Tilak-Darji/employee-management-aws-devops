@@ -1,4 +1,3 @@
-
 terraform {
   required_version = ">= 1.5.0"
 
@@ -12,12 +11,4 @@ terraform {
 
 provider "aws" {
   region = "ap-south-1"
-
-  default_tags {
-    tags = {
-      Project     = "Employee-Management"
-      Environment = "Production"
-      ManagedBy   = "Terraform"
-    }
-  }
 }

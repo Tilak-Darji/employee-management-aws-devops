@@ -1,12 +1,11 @@
-
 output "vpc_id" {
   description = "Employee VPC ID"
-  value       = aws_vpc.employee_vpc.id
+  value       = data.aws_vpc.employee_vpc.id
 }
 
 output "vpc_cidr" {
   description = "Employee VPC CIDR"
-  value       = aws_vpc.employee_vpc.cidr_block
+  value       = data.aws_vpc.employee_vpc.cidr_block
 }
 
 output "internet_gateway_id" {

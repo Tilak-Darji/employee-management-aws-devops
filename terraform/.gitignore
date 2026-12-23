@@ -30,3 +30,6 @@ terraform.rc
 
 # Lock file should normally be committed
 # Keep .terraform.lock.hcl in GitHub
+
+# Terraform state backup - sensitive
+terraform-state-backup.json

@@ -1,13 +1,7 @@
-
 # Public Route Table
 
 resource "aws_route_table" "employee_public_rt" {
-  vpc_id = aws_vpc.employee_vpc.id
-
-  route {
-    cidr_block = "10.0.0.0/16"
-    gateway_id = "local"
-  }
+  vpc_id = data.aws_vpc.employee_vpc.id
 
   route {
     cidr_block = "0.0.0.0/0"
@@ -19,14 +13,10 @@ resource "aws_route_table" "employee_public_rt" {
   }
 }
 
-# Main Route Table
+# Existing Main Route Table - Read Only
 
-resource "aws_route_table" "employee_main_rt" {
-  vpc_id = aws_vpc.employee_vpc.id
-
-  tags = {
-    Name = "Employee-main-RT"
-  }
+data "aws_route_table" "employee_main_rt" {
+  route_table_id = "rtb-070dbe9ee4b50f1db"
 }
 
 # Public Subnet Associations
