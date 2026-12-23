@@ -14,7 +14,7 @@ variable "project_name" {
 variable "vpc_id" {
   description = "Existing Employee VPC ID"
   type        = string
-  default = "vpc-0ec248e1ff47e2453"
+  default     = "vpc-094d38befed185500"
 }
 
 variable "vpc_cidr" {
@@ -39,3 +39,4 @@ variable "common_tags" {
     ManagedBy   = "Terraform"
   }
 }
+
