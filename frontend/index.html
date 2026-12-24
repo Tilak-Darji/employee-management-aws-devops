@@ -1,172 +1,125 @@
-
 <!DOCTYPE html>
-<html lang="en">
+<html>
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Employee Management System</title>
-    <style>
-        body {
-            font-family: Arial, sans-serif;
-            background: #f4f6f9;
-            margin: 0;
-            padding: 30px;
-        }
-
-        .container {
-            max-width: 900px;
-            margin: auto;
-            background: white;
-            padding: 25px;
-            border-radius: 10px;
-        }
-
-        h1 {
-            text-align: center;
-            color: #243b55;
-        }
-
-        input {
-            padding: 12px;
-            margin: 5px;
-            width: 25%;
-            border: 1px solid #ccc;
-            border-radius: 5px;
-        }
-
-        button {
-            padding: 12px 18px;
-            background: #243b55;
-            color: white;
-            border: none;
-            border-radius: 5px;
-            cursor: pointer;
-        }
-
-        table {
-            width: 100%;
-            margin-top: 25px;
-            border-collapse: collapse;
-        }
-
-        th, td {
-            padding: 12px;
-            border-bottom: 1px solid #ddd;
-            text-align: left;
-        }
-
-        th {
-            background: #243b55;
-            color: white;
-        }
-
-        .delete-btn {
-            background: #dc3545;
-        }
-    </style>
+    <title>Employee Management</title>
 </head>
 <body>
-
-<div class="container">
     <h1>Employee Management System</h1>
 
-    <h3>Add Employee</h3>
+    <h2>Add Employee</h2>
 
     <input id="name" placeholder="Employee Name">
-    <input id="email" placeholder="Email">
     <input id="department" placeholder="Department">
 
     <button onclick="addEmployee()">Add Employee</button>
 
-    <h3>Employee List</h3>
+    <h2>Employee List</h2>
+    <ul id="employees"></ul>
 
-    <table>
-        <thead>
-            <tr>
-                <th>ID</th>
-                <th>Name</th>
-                <th>Email</th>
-                <th>Department</th>
-                <th>Action</th>
-            </tr>
-        </thead>
-        <tbody id="employeeList"></tbody>
-    </table>
-</div>
+    <script>
+        async function loadEmployees() {
+            const response = await fetch('/api/employees');
+            const employees = await response.json();
 
-<script>
-const API = "http://127.0.0.1:5000";
+            const list = document.getElementById('employees');
+            list.innerHTML = '';
 
-async function loadEmployees() {
-    const response = await fetch(`${API}/employees`);
-    const employees = await response.json();
+            employees.forEach(emp => {
+                const li = document.createElement('li');
 
-    const list = document.getElementById("employeeList");
-    list.innerHTML = "";
+                li.appendChild(document.createTextNode(
+                    `${emp.name} - ${emp.department} `
+                ));
 
-    employees.forEach(employee => {
-        list.innerHTML += `
-            <tr>
-                <td>${employee.id}</td>
-                <td>${employee.name}</td>
-                <td>${employee.email}</td>
-                <td>${employee.department}</td>
-                <td>
-                    <button class="delete-btn"
-                    onclick="deleteEmployee(${employee.id})">
-                    Delete
-                    </button>
-                </td>
-            </tr>
-        `;
-    });
-}
+                const editBtn = document.createElement('button');
+                editBtn.textContent = 'Edit';
+                editBtn.onclick = () => editEmployee(emp);
 
-async function addEmployee() {
-    const employee = {
-        name: document.getElementById("name").value,
-        email: document.getElementById("email").value,
-        department: document.getElementById("department").value
-    };
+                const deleteBtn = document.createElement('button');
+                deleteBtn.textContent = 'Delete';
+                deleteBtn.onclick = () => deleteEmployee(emp.id);
 
-    const response = await fetch(`${API}/employees`, {
-        method: "POST",
-        headers: {"Content-Type": "application/json"},
-        body: JSON.stringify(employee)
-    });
+                li.appendChild(editBtn);
+                li.appendChild(document.createTextNode(' '));
+                li.appendChild(deleteBtn);
 
-    if (!response.ok) {
-        alert("Error adding employee");
-        return;
-    }
+                list.appendChild(li);
+            });
+        }
 
-    alert("Employee added successfully!");
+        async function addEmployee() {
+            const name = document.getElementById('name').value.trim();
+            const department = document.getElementById('department').value.trim();
 
-    document.getElementById("name").value = "";
-    document.getElementById("email").value = "";
-    document.getElementById("department").value = "";
+            if (!name || !department) {
+                alert('Please enter name and department');
+                return;
+            }
 
-    loadEmployees();
-}
+            const response = await fetch('/api/employees', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({name, department})
+            });
 
-async function deleteEmployee(id) {
-    if (!confirm("Delete this employee?")) return;
+            if (response.ok) {
+                document.getElementById('name').value = '';
+                document.getElementById('department').value = '';
+                await loadEmployees();
+            } else {
+                alert('Failed to add employee');
+            }
+        }
 
-    const response = await fetch(`${API}/employees/${id}`, {
-        method: "DELETE"
-    });
+        async function editEmployee(emp) {
+            const name = prompt('Enter new employee name:', emp.name);
+            if (name === null) return;
 
-    if (!response.ok) {
-        alert("Error deleting employee");
-        return;
-    }
+            const department = prompt(
+                'Enter new department:', emp.department
+            );
+            if (department === null) return;
 
-    alert("Employee deleted successfully!");
-    loadEmployees();
-}
+            if (!name.trim() || !department.trim()) {
+                alert('Name and department are required');
+                return;
+            }
 
-loadEmployees();
-</script>
+            const response = await fetch(`/api/employees/${emp.id}`, {
+                method: 'PUT',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({
+                    name: name.trim(),
+                    department: department.trim()
+                })
+            });
 
+            if (response.ok) {
+                await loadEmployees();
+                alert('Employee updated successfully');
+            } else {
+                alert('Failed to update employee');
+            }
+        }
+
+        async function deleteEmployee(id) {
+            if (!confirm('Are you sure you want to delete this employee?')) {
+                return;
+            }
+
+            const response = await fetch(`/api/employees/${id}`, {
+                method: 'DELETE'
+            });
+
+            if (response.ok) {
+                await loadEmployees();
+                alert('Employee deleted successfully');
+            } else {
+                alert('Failed to delete employee');
+            }
+        }
+
+        loadEmployees();
+    </script>
 </body>
 </html>
