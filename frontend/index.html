@@ -1,0 +1,172 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Employee Management System</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6f9;
+            margin: 0;
+            padding: 30px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: auto;
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+        }
+
+        h1 {
+            text-align: center;
+            color: #243b55;
+        }
+
+        input {
+            padding: 12px;
+            margin: 5px;
+            width: 25%;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+        }
+
+        button {
+            padding: 12px 18px;
+            background: #243b55;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        table {
+            width: 100%;
+            margin-top: 25px;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 12px;
+            border-bottom: 1px solid #ddd;
+            text-align: left;
+        }
+
+        th {
+            background: #243b55;
+            color: white;
+        }
+
+        .delete-btn {
+            background: #dc3545;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Employee Management System</h1>
+
+    <h3>Add Employee</h3>
+
+    <input id="name" placeholder="Employee Name">
+    <input id="email" placeholder="Email">
+    <input id="department" placeholder="Department">
+
+    <button onclick="addEmployee()">Add Employee</button>
+
+    <h3>Employee List</h3>
+
+    <table>
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Name</th>
+                <th>Email</th>
+                <th>Department</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody id="employeeList"></tbody>
+    </table>
+</div>
+
+<script>
+const API = "http://127.0.0.1:5000";
+
+async function loadEmployees() {
+    const response = await fetch(`${API}/employees`);
+    const employees = await response.json();
+
+    const list = document.getElementById("employeeList");
+    list.innerHTML = "";
+
+    employees.forEach(employee => {
+        list.innerHTML += `
+            <tr>
+                <td>${employee.id}</td>
+                <td>${employee.name}</td>
+                <td>${employee.email}</td>
+                <td>${employee.department}</td>
+                <td>
+                    <button class="delete-btn"
+                    onclick="deleteEmployee(${employee.id})">
+                    Delete
+                    </button>
+                </td>
+            </tr>
+        `;
+    });
+}
+
+async function addEmployee() {
+    const employee = {
+        name: document.getElementById("name").value,
+        email: document.getElementById("email").value,
+        department: document.getElementById("department").value
+    };
+
+    const response = await fetch(`${API}/employees`, {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify(employee)
+    });
+
+    if (!response.ok) {
+        alert("Error adding employee");
+        return;
+    }
+
+    alert("Employee added successfully!");
+
+    document.getElementById("name").value = "";
+    document.getElementById("email").value = "";
+    document.getElementById("department").value = "";
+
+    loadEmployees();
+}
+
+async function deleteEmployee(id) {
+    if (!confirm("Delete this employee?")) return;
+
+    const response = await fetch(`${API}/employees/${id}`, {
+        method: "DELETE"
+    });
+
+    if (!response.ok) {
+        alert("Error deleting employee");
+        return;
+    }
+
+    alert("Employee deleted successfully!");
+    loadEmployees();
+}
+
+loadEmployees();
+</script>
+
+</body>
+</html>
