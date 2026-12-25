@@ -1,98 +1,647 @@
+
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-    <title>Employee Management</title>
-</head>
-<body>
-    <h1>Employee Management System</h1>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EmployeeHub | Dashboard</title>
 
-    <h2>Add Employee</h2>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
-    <input id="name" placeholder="Employee Name">
-    <input id="department" placeholder="Department">
-
-    <button onclick="addEmployee()">Add Employee</button>
-
-    <h2>Employee List</h2>
-    <ul id="employees"></ul>
-
-    <script>
-        async function loadEmployees() {
-            const response = await fetch('/api/employees');
-            const employees = await response.json();
-
-            const list = document.getElementById('employees');
-            list.innerHTML = '';
-
-            employees.forEach(emp => {
-                const li = document.createElement('li');
-
-                li.appendChild(document.createTextNode(
-                    `${emp.name} - ${emp.department} `
-                ));
-
-                const editBtn = document.createElement('button');
-                editBtn.textContent = 'Edit';
-                editBtn.onclick = () => editEmployee(emp);
-
-                const deleteBtn = document.createElement('button');
-                deleteBtn.textContent = 'Delete';
-                deleteBtn.onclick = () => deleteEmployee(emp.id);
-
-                li.appendChild(editBtn);
-                li.appendChild(document.createTextNode(' '));
-                li.appendChild(deleteBtn);
-
-                list.appendChild(li);
-            });
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
         }
 
-        async function addEmployee() {
-            const name = document.getElementById('name').value.trim();
-            const department = document.getElementById('department').value.trim();
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #f4f7fb;
+            color: #172033;
+        }
 
-            if (!name || !department) {
-                alert('Please enter name and department');
-                return;
+        .layout {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Sidebar */
+
+        .sidebar {
+            width: 245px;
+            background: #14213d;
+            color: white;
+            padding: 28px 18px;
+            flex-shrink: 0;
+        }
+
+        .brand {
+            font-size: 22px;
+            font-weight: 800;
+            margin: 0 10px 45px;
+        }
+
+        .brand span {
+            color: #55a6ff;
+        }
+
+        .nav-label {
+            color: #8b9bb8;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 1.5px;
+            margin: 20px 12px 12px;
+        }
+
+        .nav-item {
+            display: block;
+            padding: 13px 14px;
+            border-radius: 9px;
+            color: #c5d0e2;
+            text-decoration: none;
+            margin-bottom: 7px;
+            font-size: 14px;
+            transition: 0.2s;
+        }
+
+        .nav-item:hover {
+            background: #23395f;
+            color: white;
+        }
+
+        .nav-item.active {
+            background: #2463eb;
+            color: white;
+        }
+
+        /* Main Content */
+
+        .main {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .topbar {
+            background: white;
+            padding: 22px 35px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #e9edf4;
+        }
+
+        .topbar h2 {
+            font-size: 19px;
+        }
+
+        .profile {
+            color: #667085;
+            font-size: 13px;
+        }
+
+        .content {
+            padding: 35px;
+            max-width: 1400px;
+            margin: auto;
+        }
+
+        .welcome {
+            margin-bottom: 28px;
+        }
+
+        .welcome h1 {
+            font-size: 26px;
+            margin-bottom: 8px;
+        }
+
+        .welcome p {
+            color: #8490a4;
+            font-size: 14px;
+        }
+
+        /* Statistics */
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: 14px;
+            padding: 23px;
+            border: 1px solid #edf0f5;
+            box-shadow: 0 4px 15px rgba(20, 33, 61, 0.035);
+        }
+
+        .stat-title {
+            color: #8490a4;
+            font-size: 13px;
+            font-weight: 500;
+        }
+
+        .stat-number {
+            font-size: 30px;
+            font-weight: 800;
+            margin-top: 12px;
+        }
+
+        .status {
+            color: #16a36a;
+            font-size: 22px;
+        }
+
+        /* Panels */
+
+        .panel {
+            background: white;
+            border-radius: 14px;
+            padding: 25px;
+            margin-bottom: 25px;
+            border: 1px solid #edf0f5;
+            box-shadow: 0 4px 15px rgba(20, 33, 61, 0.035);
+        }
+
+        .panel-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 22px;
+        }
+
+        .panel-header h3 {
+            font-size: 17px;
+        }
+
+        /* Form */
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr auto;
+            gap: 15px;
+            align-items: end;
+        }
+
+        label {
+            display: block;
+            font-size: 12px;
+            font-weight: 600;
+            margin-bottom: 9px;
+            color: #596579;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px 14px;
+            border: 1px solid #dfe5ee;
+            border-radius: 8px;
+            font-size: 13px;
+            outline: none;
+            font-family: inherit;
+        }
+
+        input:focus {
+            border-color: #2463eb;
+            box-shadow: 0 0 0 3px #2463eb15;
+        }
+
+        /* Buttons */
+
+        button {
+            border: none;
+            border-radius: 8px;
+            padding: 12px 17px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            font-family: inherit;
+            transition: 0.2s;
+        }
+
+        .primary {
+            background: #2463eb;
+            color: white;
+        }
+
+        .primary:hover {
+            background: #174fc8;
+        }
+
+        .edit {
+            background: #eaf1ff;
+            color: #2463eb;
+        }
+
+        .delete {
+            background: #fff0f0;
+            color: #dc4242;
+        }
+
+        .edit:hover,
+        .delete:hover {
+            filter: brightness(0.96);
+        }
+
+        .search {
+            max-width: 250px;
+        }
+
+        /* Employee Table */
+
+        .table-wrap {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+        }
+
+        th {
+            background: #f8faff;
+            color: #8490a4;
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+            padding: 15px;
+        }
+
+        td {
+            padding: 16px 15px;
+            border-bottom: 1px solid #f0f2f6;
+            font-size: 13px;
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        .employee-name {
+            font-weight: 600;
+        }
+
+        .department {
+            background: #eef4ff;
+            color: #2463eb;
+            padding: 6px 10px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        .actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .actions button {
+            padding: 8px 12px;
+        }
+
+        .empty {
+            text-align: center;
+            padding: 35px;
+            color: #98a2b3;
+        }
+
+        /* Responsive */
+
+        @media (max-width: 750px) {
+            .sidebar {
+                width: 65px;
+                padding: 20px 8px;
             }
 
+            .brand {
+                font-size: 0;
+                margin: 5px 8px 40px;
+            }
+
+            .brand span {
+                font-size: 22px;
+            }
+
+            .nav-label {
+                display: none;
+            }
+
+            .nav-item {
+                font-size: 0;
+                text-align: center;
+                padding: 14px 5px;
+            }
+
+            .topbar {
+                padding: 18px;
+            }
+
+            .content {
+                padding: 20px 14px;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .panel {
+                padding: 18px;
+            }
+
+            .panel-header {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            .search {
+                max-width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="layout">
+
+    <aside class="sidebar">
+        <div class="brand">Employee<span>Hub.</span></div>
+
+        <div class="nav-label">MAIN MENU</div>
+
+        <a class="nav-item active" href="#">Dashboard</a>
+        <a class="nav-item" href="#employeeDirectory">Employees</a>
+
+        <div class="nav-label">MANAGEMENT</div>
+
+        <a class="nav-item" href="#addEmployee">Add Employee</a>
+    </aside>
+
+    <main class="main">
+
+        <header class="topbar">
+            <h2>Dashboard</h2>
+            <div class="profile">Admin</div>
+        </header>
+
+        <div class="content">
+
+            <section class="welcome">
+                <h1>Welcome back, Admin</h1>
+                <p>Here's what's happening with your organization today.</p>
+            </section>
+
+            <section class="stats">
+
+                <div class="stat-card">
+                    <div class="stat-title">Total Employees</div>
+                    <div class="stat-number" id="totalEmployees">0</div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-title">Departments</div>
+                    <div class="stat-number" id="totalDepartments">0</div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-title">System Status</div>
+                    <div class="stat-number status">Active</div>
+                </div>
+
+            </section>
+
+            <section class="panel" id="addEmployee">
+
+                <div class="panel-header">
+                    <h3>Add New Employee</h3>
+                </div>
+
+                <div class="form-grid">
+
+                    <div>
+                        <label for="name">EMPLOYEE NAME</label>
+                        <input id="name" placeholder="Enter employee name">
+                    </div>
+
+                    <div>
+                        <label for="department">DEPARTMENT</label>
+                        <input id="department" placeholder="Enter department">
+                    </div>
+
+                    <button class="primary" onclick="addEmployee()">
+                        Add Employee
+                    </button>
+
+                </div>
+            </section>
+
+            <section class="panel" id="employeeDirectory">
+
+                <div class="panel-header">
+                    <h3>Employee Directory</h3>
+
+                    <input
+                        class="search"
+                        id="search"
+                        placeholder="Search employees..."
+                        oninput="filterEmployees()"
+                    >
+                </div>
+
+                <div class="table-wrap">
+
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Employee</th>
+                                <th>Department</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="employeeTable">
+                            <tr>
+                                <td colspan="3" class="empty">
+                                    Loading employees...
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                </div>
+            </section>
+
+        </div>
+    </main>
+</div>
+
+<script>
+    let allEmployees = [];
+
+    async function loadEmployees() {
+        try {
+            const response = await fetch('/api/employees');
+
+            if (!response.ok) {
+                throw new Error('Could not load employees');
+            }
+
+            allEmployees = await response.json();
+
+            document.getElementById('totalEmployees').textContent =
+                allEmployees.length;
+
+            const departments = new Set(
+                allEmployees.map(emp =>
+                    emp.department.trim().toLowerCase()
+                )
+            );
+
+            document.getElementById('totalDepartments').textContent =
+                departments.size;
+
+            filterEmployees();
+
+        } catch (error) {
+            document.getElementById('employeeTable').innerHTML =
+                '<tr><td colspan="3" class="empty">Unable to load employees. Please refresh.</td></tr>';
+
+            console.error(error);
+        }
+    }
+
+    function filterEmployees() {
+        const query = document
+            .getElementById('search')
+            .value
+            .toLowerCase();
+
+        const filtered = allEmployees.filter(emp =>
+            emp.name.toLowerCase().includes(query) ||
+            emp.department.toLowerCase().includes(query)
+        );
+
+        const list = document.getElementById('employeeTable');
+        list.innerHTML = '';
+
+        if (filtered.length === 0) {
+            list.innerHTML =
+                '<tr><td colspan="3" class="empty">No employees found.</td></tr>';
+            return;
+        }
+
+        filtered.forEach(emp => {
+            const row = document.createElement('tr');
+
+            const nameCell = document.createElement('td');
+            nameCell.className = 'employee-name';
+            nameCell.textContent = emp.name;
+
+            const departmentCell = document.createElement('td');
+
+            const badge = document.createElement('span');
+            badge.className = 'department';
+            badge.textContent = emp.department;
+
+            departmentCell.appendChild(badge);
+
+            const actionsCell = document.createElement('td');
+
+            const actions = document.createElement('div');
+            actions.className = 'actions';
+
+            const editBtn = document.createElement('button');
+            editBtn.className = 'edit';
+            editBtn.textContent = 'Edit';
+            editBtn.onclick = () => editEmployee(emp);
+
+            const deleteBtn = document.createElement('button');
+            deleteBtn.className = 'delete';
+            deleteBtn.textContent = 'Delete';
+            deleteBtn.onclick = () => deleteEmployee(emp.id);
+
+            actions.append(editBtn, deleteBtn);
+            actionsCell.appendChild(actions);
+
+            row.append(nameCell, departmentCell, actionsCell);
+            list.appendChild(row);
+        });
+    }
+
+    async function addEmployee() {
+        const name = document.getElementById('name').value.trim();
+        const department = document.getElementById('department').value.trim();
+
+        if (!name || !department) {
+            alert('Please enter name and department');
+            return;
+        }
+
+        try {
             const response = await fetch('/api/employees', {
                 method: 'POST',
-                headers: {'Content-Type': 'application/json'},
-                body: JSON.stringify({name, department})
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ name, department })
             });
 
             if (response.ok) {
                 document.getElementById('name').value = '';
                 document.getElementById('department').value = '';
+
                 await loadEmployees();
+                alert('Employee added successfully');
+
             } else {
                 alert('Failed to add employee');
             }
+
+        } catch (error) {
+            alert('Server connection failed');
+        }
+    }
+
+    async function editEmployee(emp) {
+        const name = prompt(
+            'Enter new employee name:',
+            emp.name
+        );
+
+        if (name === null) return;
+
+        const department = prompt(
+            'Enter new department:',
+            emp.department
+        );
+
+        if (department === null) return;
+
+        if (!name.trim() || !department.trim()) {
+            alert('Name and department are required');
+            return;
         }
 
-        async function editEmployee(emp) {
-            const name = prompt('Enter new employee name:', emp.name);
-            if (name === null) return;
-
-            const department = prompt(
-                'Enter new department:', emp.department
+        try {
+            const response = await fetch(
+                `/api/employees/${emp.id}`,
+                {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        name: name.trim(),
+                        department: department.trim()
+                    })
+                }
             );
-            if (department === null) return;
-
-            if (!name.trim() || !department.trim()) {
-                alert('Name and department are required');
-                return;
-            }
-
-            const response = await fetch(`/api/employees/${emp.id}`, {
-                method: 'PUT',
-                headers: {'Content-Type': 'application/json'},
-                body: JSON.stringify({
-                    name: name.trim(),
-                    department: department.trim()
-                })
-            });
 
             if (response.ok) {
                 await loadEmployees();
@@ -100,16 +649,24 @@
             } else {
                 alert('Failed to update employee');
             }
+
+        } catch (error) {
+            alert('Server connection failed');
+        }
+    }
+
+    async function deleteEmployee(id) {
+        if (!confirm('Are you sure you want to delete this employee?')) {
+            return;
         }
 
-        async function deleteEmployee(id) {
-            if (!confirm('Are you sure you want to delete this employee?')) {
-                return;
-            }
-
-            const response = await fetch(`/api/employees/${id}`, {
-                method: 'DELETE'
-            });
+        try {
+            const response = await fetch(
+                `/api/employees/${id}`,
+                {
+                    method: 'DELETE'
+                }
+            );
 
             if (response.ok) {
                 await loadEmployees();
@@ -117,9 +674,14 @@
             } else {
                 alert('Failed to delete employee');
             }
-        }
 
-        loadEmployees();
-    </script>
+        } catch (error) {
+            alert('Server connection failed');
+        }
+    }
+
+    loadEmployees();
+</script>
+
 </body>
 </html>
